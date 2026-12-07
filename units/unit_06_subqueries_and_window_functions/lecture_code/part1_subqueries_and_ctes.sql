@@ -59,24 +59,24 @@ WITH order_aggregates AS (
     -- Step 1: Calculate total spend per order
     SELECT 
         order_id,
-        customer_id,
+        product_id,
         SUM(quantity * unit_price) AS order_total
     FROM order_lines
-    GROUP BY order_id, customer_id
+    GROUP BY order_id, product_id
 ),
 customer_lifetime_value AS (
     -- Step 2: Aggregate lifetime spend per customer
     SELECT 
-        customer_id,
+        product_id,
         COUNT(order_id) AS total_orders,
         ROUND(SUM(order_total), 2) AS lifetime_spend
     FROM order_aggregates
-    GROUP BY customer_id
+    GROUP BY product_id
 ),
 tiered_customers AS (
     -- Step 3: Segment customers into loyalty tiers
     SELECT 
-        customer_id,
+        product_id,
         total_orders,
         lifetime_spend,
         CASE 

@@ -46,15 +46,31 @@ FROM employees
 GROUP BY department
 ORDER BY employee_count DESC;
 
+
+SELECT 
+    department, is_active,
+    COUNT(*) AS employee_count,
+    ROUND(AVG(salary), 2) AS avg_dept_salary,
+    sum(salary) as salary_expendeture, 
+    MIN(salary) AS min_dept_salary,
+    MAX(salary) AS max_dept_salary
+FROM employees
+GROUP BY department, is_active
+ORDER BY employee_count DESC;
+
+
+
+
 -- 2.2 Multi-column grouping: Aggregating across hierarchical categories
 SELECT 
     department,
-    job_title,
+    is_active,
+    title,
     COUNT(*) AS role_count,
     ROUND(AVG(salary), 2) AS avg_role_salary
 FROM employees
-GROUP BY department, job_title
-ORDER BY department, avg_role_salary DESC;
+GROUP BY department, is_active, title
+ORDER BY department, is_active, avg_role_salary DESC;
 
 -- ----------------------------------------------------------------------------
 -- TEACHING CARD 3: The Golden Rule of Aggregation
@@ -90,5 +106,5 @@ SELECT
 FROM orders o
 JOIN order_lines ol ON o.order_id = ol.order_id
 GROUP BY o.order_id, o.order_date
-ORDER BY total_order_amount DESC
+ORDER BY  ROUND(SUM(ol.quantity * ol.unit_price), 2) DESC
 LIMIT 10;

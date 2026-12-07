@@ -1,3 +1,4 @@
+-- Active: 1792420200819@@127.0.0.1@5432@cmap1815@public
 -- ============================================================================
 -- CMAP 1815: Introduction to Modern SQL
 -- Unit 7: Schema Design, DDL & Data Integrity
@@ -11,15 +12,15 @@
 
 CREATE OR REPLACE VIEW v_customer_order_summary AS
 SELECT 
-    c.customer_id,
+    c.employee_id AS customer_id,
     c.first_name || ' ' || c.last_name AS customer_name,
-    c.email,
+   
     COUNT(o.order_id) AS total_orders_placed,
     COALESCE(SUM(o.total_amount), 0.00) AS total_spent,
     MAX(o.order_date) AS most_recent_order_date
-FROM customers c
-LEFT JOIN orders o ON c.customer_id = o.customer_id
-GROUP BY c.customer_id, c.first_name, c.last_name, c.email;
+FROM employees c
+LEFT JOIN orders o ON c.employee_id = o.employee_id
+GROUP BY c.employee_id, c.first_name, c.last_name;
 
 -- Querying the view just like a regular table:
 SELECT customer_name, total_orders_placed, total_spent
@@ -33,13 +34,19 @@ ORDER BY total_spent DESC;
 -- ----------------------------------------------------------------------------
 
 -- Publicly accessible directory view: omits salary, birth date, and SSN
+
+
+select * from  employees e
+LEFT JOIN locations l ON e.location_id = l.location_id
+WHERE e.is_active = TRUE;
+
 CREATE OR REPLACE VIEW v_public_employee_directory AS
 SELECT 
     e.employee_id,
     e.first_name,
     e.last_name,
     e.department,
-    e.job_title,
+    e.title as job_title,
     l.city,
     l.state
 FROM employees e

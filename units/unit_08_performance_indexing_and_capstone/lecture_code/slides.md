@@ -101,7 +101,7 @@ A separate, sorted data structure that points directly to the physical storage l
 CREATE INDEX idx_employees_department ON employees(department);
 ```
 
-After indexing: `Seq Scan` transforms into an ultra-fast **`Index Scan`** ($O(\log N)$ search time)!
+When an index is useful, the planner can choose an **`Index Scan`** ($O(\log N)$ search time). On a small table, or when many rows match, a **`Seq Scan`** may still be faster, so verify the plan with `EXPLAIN ANALYZE`.
 
 ---
 

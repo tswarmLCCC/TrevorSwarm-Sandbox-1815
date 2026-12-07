@@ -1,3 +1,4 @@
+-- Active: 1792420200819@@127.0.0.1@5432@cmap1815
 -- ============================================================================
 -- CMAP 1815: Introduction to Modern SQL
 -- Unit 7: Schema Design, DDL & Data Integrity
@@ -58,8 +59,8 @@ INSERT INTO demo_accounts (email, account_type, balance)
 VALUES ('security_lead@corporate.com', 'Enterprise', 5000.00);
 
 -- TEST 1: Unique constraint violation (Uncomment to inspect error)
--- INSERT INTO demo_accounts (email, account_type, balance)
--- VALUES ('security_lead@corporate.com', 'Standard', 100.00);
+INSERT INTO demo_accounts (email, account_type, balance)
+ VALUES ('security_lead@corporate.com', 'Standard', 100.00);
 -- ERROR: duplicate key value violates unique constraint "uq_demo_accounts_email"
 
 -- TEST 2: Check constraint violation (Negative balance)

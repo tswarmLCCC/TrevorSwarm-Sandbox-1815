@@ -2,11 +2,12 @@
 -- CMAP 1815: Introduction to Modern SQL
 -- Unit 8: Query Performance, Indexing & Capstone Defense
 -- Script 2: B-Tree Indexing Strategies & The Write Penalty
+-- For a larger before-and-after demonstration, see part4_large_table_index_demo.sql.
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
 -- TEACHING CARD 1: Single-Column B-Tree Indexing
--- Transforming slow Sequential Scans into fast Index Scans.
+-- The planner may use an index for selective queries on larger tables.
 -- ----------------------------------------------------------------------------
 
 -- Before indexing: Profile search by department
@@ -18,7 +19,8 @@ WHERE department = 'Research';
 -- Create B-Tree Index
 CREATE INDEX IF NOT EXISTS idx_employees_dept ON employees(department);
 
--- After indexing: Re-profile to observe index scan behavior
+-- After indexing: Re-profile; the planner may still prefer a sequential scan
+-- on a small table or when many rows match.
 EXPLAIN ANALYZE
 SELECT employee_id, first_name, last_name, salary
 FROM employees
@@ -43,7 +45,7 @@ WHERE department = 'Research' AND salary > 75000.00;
 -- Index only the subset of rows that queries actually filter on.
 -- ----------------------------------------------------------------------------
 
--- Instead of indexing all 50,000 rows, index only active employees:
+-- Index only active employees to keep this index smaller than a full-table index:
 CREATE INDEX IF NOT EXISTS idx_employees_active_salaries 
 ON employees(salary) 
 WHERE is_active = TRUE;

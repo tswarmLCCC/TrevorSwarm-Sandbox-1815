@@ -22,6 +22,7 @@ SELECT
     COUNT(*) OVER(
         ORDER BY order_date, order_id
     ) AS running_order_count
+
 FROM orders
 ORDER BY order_date, order_id;
 
@@ -68,3 +69,14 @@ SELECT
 FROM customer_orders_ranked
 WHERE recency_rank = 1
 ORDER BY customer_id;
+
+
+select order_date, sum(total_amount) total_amount
+,lag(sum(total_amount), 1) over(order by order_date) as prior_day_total
+,sum(total_amount) -
+lag(sum(total_amount), 1) over(order by order_date) as diff
+
+
+ from orders
+group by order_date
+ order by order_date asc

@@ -16,10 +16,13 @@ SELECT
     COUNT(*) AS active_staff,
     ROUND(AVG(salary), 2) AS avg_active_salary
 FROM employees
-WHERE is_active = TRUE              -- Step 1: Discard inactive staff rows
+WHERE is_active = TRUE       
+    and salary > 65000
+       -- Step 1: Discard inactive staff rows
 GROUP BY department                 -- Step 2: Form department groups
 HAVING COUNT(*) >= 3                -- Step 3: Keep groups with at least 3 active staff
    AND AVG(salary) >= 65000         -- Step 4: Keep groups with average salary >= $65,000
+
 ORDER BY avg_active_salary DESC;    -- Step 5: Sort final results
 
 -- 1.2 Performance Best Practice: Put non-aggregate filters in WHERE, not HAVING

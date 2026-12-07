@@ -37,7 +37,7 @@ SELECT
     -- ROW_NUMBER: Strictly sequential, never ties (1, 2, 3, 4)
     ROW_NUMBER() OVER(PARTITION BY department ORDER BY salary DESC) AS seq_num,
     -- RANK: Leaves gaps after ties (1, 2, 2, 4)
-    RANK() OVER(PARTITION BY department ORDER BY salary DESC) AS std_rank,
+    RANK() OVER(PARTITION BY department ORDER BY salary desc) AS std_rank,
     -- DENSE_RANK: No gaps after ties (1, 2, 2, 3)
     DENSE_RANK() OVER(PARTITION BY department ORDER BY salary DESC) AS dense_rank
 FROM employees

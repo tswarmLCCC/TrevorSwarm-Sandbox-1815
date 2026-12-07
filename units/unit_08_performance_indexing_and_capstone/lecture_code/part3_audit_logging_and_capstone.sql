@@ -26,25 +26,38 @@ CREATE TABLE IF NOT EXISTS enterprise_audit_trail (
 
 BEGIN;
 
--- Step 1: Execute production state change
-UPDATE products
-SET retail_price = 89.99
-WHERE product_id = 5;
-
--- Step 2: Record change in audit trail
+-- Step 1: Change the product and record its actual old and new prices
+WITH previous_price AS MATERIALIZED (
+    SELECT product_id, retail_price AS old_value
+    FROM products
+    WHERE product_id = 5
+    FOR UPDATE
+),
+updated_product AS (
+    UPDATE products AS p
+    SET retail_price = 89.99
+    FROM previous_price AS prev
+    WHERE p.product_id = prev.product_id
+    RETURNING p.product_id, prev.old_value, p.retail_price AS new_value
+)
 INSERT INTO enterprise_audit_trail (
     entity_name, 
     operation_type, 
     record_id, 
     change_summary
-) VALUES (
+)
+SELECT
     'products',
     'UPDATE',
-    5,
-    '{"field": "retail_price", "old_value": 79.99, "new_value": 89.99}'::jsonb
-);
+    product_id,
+    jsonb_build_object(
+        'field', 'retail_price',
+        'old_value', old_value,
+        'new_value', new_value
+    )
+FROM updated_product;
 
--- Step 3: Atomic commit
+-- Step 2: Commit the data change and its audit record atomically
 COMMIT;
 
 -- Verify the audit log
